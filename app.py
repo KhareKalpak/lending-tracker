@@ -54,6 +54,7 @@ def add_item():
     item_name = request.form.get("item_name", "").strip()
     borrower = request.form.get("borrower", "").strip()
     date_lent = request.form.get("date_lent", "").strip() or date.today().isoformat()
+    return_date = request.form.get("return_date", "").strip() or None
 
     if not item_name or not borrower:
         flash("Item name and borrower are required.", "error")
@@ -61,8 +62,8 @@ def add_item():
 
     conn = get_db_connection()
     conn.execute(
-        "INSERT INTO items (item_name, borrower, date_lent, status) VALUES (?, ?, ?, ?)",
-        (item_name, borrower, date_lent, "Lent"),
+        "INSERT INTO items (item_name, borrower, date_lent, return_date, status) VALUES (?, ?, ?, ?, ?)",
+        (item_name, borrower, date_lent, return_date, "Lent"),
     )
     conn.commit()
     conn.close()

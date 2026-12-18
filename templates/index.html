@@ -39,68 +39,26 @@
             overflow-x: hidden;
         }
 
-        /* Navbar */
-        nav {
-            position: fixed;
-            top: 0;
-            left: 0;
-            right: 0;
-            height: 70px;
-            background: rgba(255, 255, 255, 0.85);
-            backdrop-filter: blur(12px);
-            border-bottom: 1px solid rgba(226, 232, 240, 0.8);
-            z-index: 1000;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 0 2rem;
-        }
-
-        .nav-brand {
-            display: flex;
-            align-items: center;
-            gap: 0.75rem;
-            text-decoration: none;
-        }
-
-        .logo-img {
-            height: 42px;
-            width: auto;
-            object-fit: contain;
-        }
-
-        .nav-links {
-            display: flex;
-            gap: 1.5rem;
-        }
-
-        .nav-btn {
-            padding: 0.5rem 1.25rem;
-            background: var(--primary);
-            color: #fff;
-            border-radius: 999px;
-            text-decoration: none;
-            font-weight: 600;
-            font-size: 0.9rem;
-            transition: all 0.2s;
-        }
-
-        .nav-btn:hover {
-            background: var(--primary-dark);
-            transform: translateY(-1px);
-        }
-
         /* Hero / Landing Section */
         .hero {
             min-height: 100vh;
             display: flex;
             align-items: center;
             justify-content: center;
-            padding: 6rem 1.5rem 4rem;
+            padding: 2rem 1.5rem;
             background: radial-gradient(circle at top right, rgba(37, 99, 235, 0.08), transparent 45%),
                         radial-gradient(circle at bottom left, rgba(13, 148, 136, 0.07), transparent 45%);
             text-align: center;
             position: relative;
+        }
+
+        .hero-logo {
+            width: 320px;
+            max-width: 85%;
+            height: auto;
+            margin: 0 auto 1.5rem;
+            display: block;
+            mix-blend-mode: multiply;
         }
 
         .hero-content {
@@ -139,37 +97,6 @@
             max-width: 620px;
             margin: 0 auto 2.5rem;
             line-height: 1.6;
-        }
-
-        .hero-cta {
-            display: flex;
-            justify-content: center;
-            gap: 1rem;
-        }
-
-        .btn-cta {
-            display: inline-flex;
-            align-items: center;
-            gap: 0.6rem;
-            padding: 1rem 2rem;
-            border-radius: 12px;
-            font-size: 1.05rem;
-            font-weight: 600;
-            text-decoration: none;
-            transition: all 0.2s ease;
-            cursor: pointer;
-        }
-
-        .btn-cta-primary {
-            background: var(--primary);
-            color: #fff;
-            box-shadow: 0 10px 20px -5px rgba(37, 99, 235, 0.3);
-        }
-
-        .btn-cta-primary:hover {
-            background: var(--primary-dark);
-            transform: translateY(-2px);
-            box-shadow: 0 12px 24px -5px rgba(37, 99, 235, 0.4);
         }
 
         /* Tracker Main Area */
@@ -280,7 +207,7 @@
         /* Form styling */
         .form-row {
             display: grid;
-            grid-template-columns: 1.5fr 1.5fr 1fr auto;
+            grid-template-columns: 1.4fr 1.4fr 1fr 1fr auto;
             gap: 1rem;
             align-items: flex-end;
         }
@@ -553,19 +480,10 @@
 </head>
 <body>
 
-    <!-- Navbar -->
-    <nav>
-        <a href="#" class="nav-brand">
-            <img src="{{ url_for('static', filename='logo.png') }}" alt="Lendly" class="logo-img">
-        </a>
-        <div class="nav-links">
-            <a href="#tracker" class="nav-btn">Launch Tracker</a>
-        </div>
-    </nav>
-
     <!-- Hero / Landing Section -->
     <section class="hero">
         <div class="hero-content">
+            <img src="{{ url_for('static', filename='logo.png') }}" alt="Lendly" class="hero-logo">
             <div class="hero-badge">
                 <i data-lucide="sparkles" style="width: 14px; height: 14px;"></i>
                 Simple & Seamless Personal Item Tracking
@@ -574,12 +492,6 @@
             <p class="tagline">
                 Lendly helps you remember who borrowed your books, gadgets, chargers, and tools. Know exactly what's out, who has it, and when to expect it back.
             </p>
-            <div class="hero-cta">
-                <a href="#tracker" class="btn-cta btn-cta-primary">
-                    Open Your Tracker
-                    <i data-lucide="arrow-down" style="width: 18px; height: 18px;"></i>
-                </a>
-            </div>
         </div>
     </section>
 
@@ -651,6 +563,10 @@
                     <label for="date_lent">Date Lent</label>
                     <input type="date" id="date_lent" name="date_lent" class="form-control" value="{{ today }}">
                 </div>
+                <div class="form-group">
+                    <label for="return_date">Expected Return</label>
+                    <input type="date" id="return_date" name="return_date" class="form-control">
+                </div>
                 <button type="submit" class="btn-submit">
                     <i data-lucide="send" style="width: 16px; height: 16px;"></i>
                     Lend Item
@@ -679,6 +595,7 @@
                             <th>Item Name</th>
                             <th>Borrower</th>
                             <th>Date Lent</th>
+                            <th>Expected Return</th>
                             <th>Status</th>
                             <th>Actions</th>
                         </tr>
@@ -699,6 +616,12 @@
                                 <span class="date-badge">
                                     <i data-lucide="calendar" style="width: 14px; height: 14px;"></i>
                                     {{ item.date_lent }}
+                                </span>
+                            </td>
+                            <td>
+                                <span class="date-badge">
+                                    <i data-lucide="calendar-clock" style="width: 14px; height: 14px;"></i>
+                                    {{ item.return_date if item.return_date else '—' }}
                                 </span>
                             </td>
                             <td>
@@ -725,7 +648,7 @@
                         </tr>
                         {% else %}
                         <tr>
-                            <td colspan="5">
+                            <td colspan="6">
                                 <div class="empty-state">
                                     <i data-lucide="inbox" class="empty-icon" style="width: 48px; height: 48px;"></i>
                                     <p>No items found. Ready to lend something?</p>

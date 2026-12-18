@@ -9,12 +9,16 @@ def init_db():
             item_name TEXT NOT NULL,
             borrower TEXT NOT NULL,
             date_lent TEXT NOT NULL,
+            return_date TEXT,
             status TEXT DEFAULT 'Lent'
         )
     """)
+    columns = {row[1] for row in cursor.execute("PRAGMA table_info(items)")}
+    if "return_date" not in columns:
+        cursor.execute("ALTER TABLE items ADD COLUMN return_date TEXT")
     conn.commit()
     conn.close()
-    print("Database initialized successfully.")
+    print("Database initialized successfully with return_date column.")
 
 if __name__ == "__main__":
     init_db()
