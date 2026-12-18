@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Personal Item Lending Tracker</title>
+</head>
+<body>
+    <h1>Personal Item Lending Tracker</h1>
+    <p>Project setup complete. CRUD forms and styling coming next.</p>
+    <table border="1" cellpadding="8">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Item Name</th>
+                <th>Borrower</th>
+                <th>Date Lent</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in items %}
+            <tr>
+                <td>{{ item.id }}</td>
+                <td>{{ item.item_name }}</td>
+                <td>{{ item.borrower }}</td>
+                <td>{{ item.date_lent }}</td>
+                <td>{{ item.status }}</td>
+            </tr>
+            {% else %}
+            <tr>
+                <td colspan="5">No items added yet.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</body>
+</html>
