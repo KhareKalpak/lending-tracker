@@ -137,7 +137,7 @@
         /* Stats Cards First */
         .stats-grid {
             display: grid;
-            grid-template-columns: repeat(3, 1fr);
+            grid-template-columns: repeat(4, 1fr);
             gap: 1.25rem;
             margin-bottom: 2.5rem;
         }
@@ -207,7 +207,7 @@
         /* Form styling */
         .form-row {
             display: grid;
-            grid-template-columns: 1.4fr 1.4fr 1fr 1fr auto;
+            grid-template-columns: repeat(3, minmax(0, 1fr)) auto;
             gap: 1rem;
             align-items: flex-end;
         }
@@ -542,6 +542,15 @@
                     <i data-lucide="check-circle2"></i>
                 </div>
             </div>
+            <div class="stat-card">
+                <div class="stat-info">
+                    <div class="label">Overdue</div>
+                    <div class="value" style="color: var(--danger);">{{ stats.overdue or 0 }}</div>
+                </div>
+                <div class="stat-icon" style="background: var(--danger-light); color: var(--danger);">
+                    <i data-lucide="alert-triangle"></i>
+                </div>
+            </div>
         </div>
 
         <!-- Add Item Form -->
@@ -567,6 +576,18 @@
                     <label for="return_date">Expected Return</label>
                     <input type="date" id="return_date" name="return_date" class="form-control">
                 </div>
+                <div class="form-group">
+                    <label for="category">Category</label>
+                    <select id="category" name="category" class="form-control">
+                        {% for cat in categories %}
+                            <option value="{{ cat }}">{{ cat }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="notes">Notes</label>
+                    <input type="text" id="notes" name="notes" class="form-control" placeholder="Condition / note (optional)">
+                </div>
                 <button type="submit" class="btn-submit">
                     <i data-lucide="send" style="width: 16px; height: 16px;"></i>
                     Lend Item
@@ -585,7 +606,24 @@
                     <a href="{{ url_for('index', status='All', _anchor='tracker') }}" class="filter-tab {{ 'active' if status_filter == 'All' else '' }}">All</a>
                     <a href="{{ url_for('index', status='Lent', _anchor='tracker') }}" class="filter-tab {{ 'active' if status_filter == 'Lent' else '' }}">Lent</a>
                     <a href="{{ url_for('index', status='Returned', _anchor='tracker') }}" class="filter-tab {{ 'active' if status_filter == 'Returned' else '' }}">Returned</a>
+                    <a href="{{ url_for('index', status='Overdue', _anchor='tracker') }}" class="filter-tab {{ 'active' if status_filter == 'Overdue' else '' }}">Overdue</a>
                 </div>
+            </div>
+
+            <div style="display:flex; gap:0.75rem; flex-wrap:wrap; margin-bottom:1.25rem; align-items:center;">
+                <form method="GET" action="{{ url_for('index') }}#tracker" style="display:flex; gap:0.5rem; flex:1; flex-wrap:wrap;">
+                    <input type="text" name="q" value="{{ search_query }}" placeholder="Search item or borrower..." class="form-control" style="flex:1; min-width:180px;">
+                    <select name="category" class="form-control" onchange="this.form.submit()">
+                        <option value="All">All Categories</option>
+                        {% for cat in categories %}
+                            <option value="{{ cat }}" {{ 'selected' if category_filter == cat else '' }}>{{ cat }}</option>
+                        {% endfor %}
+                    </select>
+                    <button type="submit" class="btn-submit">Search</button>
+                </form>
+                <a href="{{ url_for('export_csv') }}" class="btn-action" style="text-decoration:none; height:44px; padding:0 1rem;">
+                    <i data-lucide="download" style="width:15px; height:15px;"></i> Export CSV
+                </a>
             </div>
 
             <div class="table-responsive">
@@ -625,10 +663,17 @@
                                 </span>
                             </td>
                             <td>
-                                <span class="badge {{ 'badge-lent' if item.status == 'Lent' else 'badge-returned' }}">
-                                    <i data-lucide="{{ 'clock' if item.status == 'Lent' else 'check-circle2' }}" style="width: 12px; height: 12px;"></i>
-                                    {{ item.status }}
-                                </span>
+                                {% set is_overdue = (item.status == 'Lent' and item.return_date and item.return_date < today) %}
+                                {% if is_overdue %}
+                                    <span class="badge" style="background: var(--danger-light); color: var(--danger); border: 1px solid rgba(239,68,68,0.2);">
+                                        <i data-lucide="alert-triangle" style="width: 12px; height: 12px;"></i> Overdue
+                                    </span>
+                                {% else %}
+                                    <span class="badge {{ 'badge-lent' if item.status == 'Lent' else 'badge-returned' }}">
+                                        <i data-lucide="{{ 'clock' if item.status == 'Lent' else 'check-circle2' }}" style="width: 12px; height: 12px;"></i>
+                                        {{ item.status }}
+                                    </span>
+                                {% endif %}
                             </td>
                             <td>
                                 <div class="action-btns">
@@ -658,6 +703,23 @@
                         {% endfor %}
                     </tbody>
                 </table>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-title">
+                <i data-lucide="users" style="color: var(--primary);"></i>
+                Active Borrowers Summary
+            </div>
+            <div style="display:flex; gap:0.75rem; flex-wrap:wrap;">
+                {% for b in borrowers %}
+                    <div style="background:#f8fafc; border:1px solid var(--border); border-radius:10px; padding:0.75rem 1.25rem;">
+                        <strong>{{ b.borrower }}</strong>
+                        <span style="color:var(--muted); font-size:0.85rem;"> — {{ b.active_count }} item(s) out</span>
+                    </div>
+                {% else %}
+                    <p style="color:var(--muted); font-size:0.9rem;">All items are currently returned.</p>
+                {% endfor %}
             </div>
         </div>
     </main>
