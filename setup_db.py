@@ -5,30 +5,34 @@ def init_db():
     db_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "lending.db")
     conn = sqlite3.connect(db_path)
     cursor = conn.cursor()
+
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS users (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            username TEXT UNIQUE NOT NULL,
+            email TEXT UNIQUE NOT NULL,
+            password_hash TEXT NOT NULL
+        )
+    """)
+
     cursor.execute("""
         CREATE TABLE IF NOT EXISTS items (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
+            user_id INTEGER NOT NULL,
             item_name TEXT NOT NULL,
             category TEXT DEFAULT 'Other',
             borrower TEXT NOT NULL,
             date_lent TEXT NOT NULL,
             return_date TEXT,
             notes TEXT,
-            status TEXT DEFAULT 'Lent'
+            status TEXT DEFAULT 'Lent',
+            FOREIGN KEY (user_id) REFERENCES users (id)
         )
     """)
-    columns = {row[1] for row in cursor.execute("PRAGMA table_info(items)").fetchall()}
-    migrations = {
-        "category": "ALTER TABLE items ADD COLUMN category TEXT DEFAULT 'Other'",
-        "notes": "ALTER TABLE items ADD COLUMN notes TEXT",
-        "return_date": "ALTER TABLE items ADD COLUMN return_date TEXT",
-    }
-    for column, statement in migrations.items():
-        if column not in columns:
-            cursor.execute(statement)
+
     conn.commit()
     conn.close()
-    print("Database upgraded successfully.")
+    print("Database initialized with users and items tables.")
 
 if __name__ == "__main__":
     init_db()

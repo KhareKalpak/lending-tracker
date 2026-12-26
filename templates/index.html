@@ -502,6 +502,14 @@
                 <i data-lucide="layout-dashboard" style="color: var(--primary);"></i>
                 Lending Dashboard
             </div>
+            {% if session.get('user_id') %}
+                <div style="display:flex; align-items:center; gap:0.75rem;">
+                    <span style="font-size:0.9rem; color:var(--muted);">Hi, <strong>{{ session.get('username') }}</strong></span>
+                    <a href="{{ url_for('logout') }}" class="btn-action" style="text-decoration:none;">
+                        <i data-lucide="log-out" style="width:14px; height:14px;"></i> Logout
+                    </a>
+                </div>
+            {% endif %}
         </div>
 
         {% with messages = get_flashed_messages(with_categories=true) %}
@@ -513,6 +521,17 @@
             {% endfor %}
         {% endwith %}
 
+        {% if not session.get('user_id') %}
+        <div class="card" style="text-align:center; padding:3rem 1.5rem;">
+            <i data-lucide="lock" style="width:40px; height:40px; color:var(--primary); margin-bottom:0.75rem;"></i>
+            <h2 style="margin-bottom:0.5rem;">Sign in to save and manage your items</h2>
+            <p style="color:var(--muted); margin-bottom:1.5rem;">Your lending history is saved privately to your account in SQLite.</p>
+            <div style="display:flex; justify-content:center; gap:0.75rem;">
+                <a href="{{ url_for('login') }}" class="btn-submit" style="text-decoration:none;">Sign In</a>
+                <a href="{{ url_for('register') }}" class="btn-action" style="text-decoration:none; height:44px; padding:0 1.25rem;">Create Account</a>
+            </div>
+        </div>
+        {% else %}
         <!-- Tracker Stats at the Very Top -->
         <div class="stats-grid">
             <div class="stat-card">
@@ -722,6 +741,7 @@
                 {% endfor %}
             </div>
         </div>
+        {% endif %}
     </main>
 
     <!-- Thank You Section / Footer -->

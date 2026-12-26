@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ 'Sign In' if mode == 'login' else 'Create Account' }} — Lendly</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+        body {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+            background: radial-gradient(circle at top right, rgba(37, 99, 235, 0.1), transparent 45%),
+                        radial-gradient(circle at bottom left, rgba(13, 148, 136, 0.08), transparent 45%), #f8fafc;
+        }
+        .auth-card {
+            width: 100%;
+            max-width: 420px;
+            background: #fff;
+            border: 1px solid #e2e8f0;
+            border-radius: 16px;
+            padding: 2rem;
+            box-shadow: 0 10px 25px -5px rgba(15, 23, 42, 0.06);
+            text-align: center;
+        }
+        .auth-logo { width: 180px; height: auto; margin: 0 auto 1rem; display: block; mix-blend-mode: multiply; }
+        h1 { font-size: 1.4rem; color: #0f172a; margin-bottom: 0.35rem; }
+        p.sub { color: #64748b; font-size: 0.9rem; margin-bottom: 1.5rem; }
+        .flash { padding: 0.7rem; border-radius: 8px; font-size: 0.85rem; margin-bottom: 1rem; text-align: left; }
+        .flash.error { background: #fef2f2; color: #991b1b; border: 1px solid #fecaca; }
+        .flash.success { background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; }
+        .form-group { text-align: left; margin-bottom: 1rem; }
+        label { display: block; font-size: 0.8rem; font-weight: 600; color: #475569; margin-bottom: 0.35rem; }
+        input {
+            width: 100%; height: 42px; padding: 0 0.85rem; border: 1px solid #e2e8f0;
+            border-radius: 8px; font-size: 0.95rem; background: #f8fafc;
+        }
+        input:focus { outline: none; border-color: #2563eb; background: #fff; }
+        button {
+            width: 100%; height: 44px; background: #2563eb; color: #fff; border: none;
+            border-radius: 8px; font-size: 0.95rem; font-weight: 600; cursor: pointer; margin-top: 0.5rem;
+        }
+        button:hover { background: #1d4ed8; }
+        .switch { margin-top: 1.25rem; font-size: 0.88rem; color: #64748b; }
+        .switch a { color: #2563eb; text-decoration: none; font-weight: 600; }
+        .back { display: inline-block; margin-top: 0.75rem; font-size: 0.85rem; color: #94a3b8; text-decoration: none; }
+    </style>
+</head>
+<body>
+    <div class="auth-card">
+        <img src="{{ url_for('static', filename='logo.png') }}" alt="Lendly" class="auth-logo">
+        <h1>{{ 'Welcome back' if mode == 'login' else 'Create your account' }}</h1>
+        <p class="sub">{{ 'Sign in to access your saved lending records.' if mode == 'login' else 'Start tracking your lent items privately.' }}</p>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="flash {{ category }}">{{ message }}</div>
+            {% endfor %}
+        {% endwith %}
+
+        <form method="POST">
+            {% if mode == 'register' %}
+            <div class="form-group">
+                <label for="username">Username</label>
+                <input type="text" id="username" name="username" placeholder="e.g., Kalpak" required>
+            </div>
+            {% endif %}
+            <div class="form-group">
+                <label for="email">Email</label>
+                <input type="email" id="email" name="email" placeholder="you@example.com" required>
+            </div>
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" placeholder="Enter password" required>
+            </div>
+            <button type="submit">{{ 'Sign In' if mode == 'login' else 'Create Account' }}</button>
+        </form>
+
+        <div class="switch">
+            {% if mode == 'login' %}
+                New to Lendly? <a href="{{ url_for('register') }}">Create an account</a>
+            {% else %}
+                Already have an account? <a href="{{ url_for('login') }}">Sign in</a>
+            {% endif %}
+        </div>
+        <a href="{{ url_for('index') }}" class="back">← Back to home</a>
+    </div>
+</body>
+</html>
